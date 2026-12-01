@@ -42,6 +42,11 @@ class TheReviewTemplate(unittest.TestCase):
         filled = template_body().replace("{{default-branch}}", "main").replace("{{what-the-reviewer-checks}}", checks)
         self.assertEqual(filled, guide)
 
+    def test_it_holds_the_kits_default_branch_nowhere_outside_a_place(self):
+        # The test above fills `main` in, so a `main` written into the template would pass it
+        # and reach every copy, whatever branch the copy fills in.
+        self.assertIsNone(re.search(r"\bmain\b", template_body()))
+
     def test_the_readme_names_the_template_and_each_place_a_repository_fills(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("`templates/review-before-ready.md`", readme)
