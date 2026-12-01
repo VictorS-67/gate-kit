@@ -1,0 +1,6 @@
+# The kit's own rules, which the kit's own checks read. Each table holds one check's settings.
+
+# CONTRIBUTING.md, "Commits".
+[commit-messages]
+subject-pattern = '(?:feat|fix|test|docs|chore|ci)(?:\([^()]+\))?: \S.*'
+subject-form = "`type(scope): subject`, the scope optional, with a type from feat, fix, test, docs, chore, ci"
