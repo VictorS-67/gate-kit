@@ -79,7 +79,7 @@ repos:
       - id: commit-messages
 ```
 
-`pre-commit install` then installs the hook, and git runs it on every commit. The first run installs the kit in an environment of its own, on the Python that pre-commit runs on. It reads the message as git will commit it: comment lines and the diff of `git commit --verbose` are dropped first. git keeps a message the hook refuses, and the hook prints the command that commits it once it is fixed.
+`pre-commit install` then installs the hook, and git runs it on every commit. The first run installs the kit in an environment of its own, on the Python that pre-commit runs on unless the repository's configuration names another (`default_language_version`, `language_version`). It reads the message as git will commit it: comment lines and the diff of `git commit --verbose` are dropped first. git keeps a message the hook refuses, and the hook prints the command that commits it once it is fixed.
 
 ### By hand
 
