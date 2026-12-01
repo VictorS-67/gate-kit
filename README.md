@@ -11,7 +11,7 @@ The kit belongs to no single project. Its checks hold rules that are the same ev
 
 Each check reads its settings from one file in the repository that uses it, `.github/gate-kit.toml`, for the rules that differ from one repository to the next. Each check has a table of its own there.
 
-A check is a Python script. It needs `git`, and Python 3.9 or later as `python3`. From Python 3.11 it uses the standard library alone, so a repository runs it without installing anything. Python 3.9 and 3.10 have no TOML reader of their own, so there it also needs the [`tomli`](https://pypi.org/project/tomli/) package, which pytest already installs there.
+A check is a Python script. It needs `git`, and Python 3.9 or later as `python3`. From Python 3.11 it uses the standard library alone, so a repository runs it without installing anything. Python 3.9 and 3.10 have no TOML reader of their own, so there it also needs the [`tomli`](https://pypi.org/project/tomli/) package, which pytest already installs there. As a hook, a check runs in an environment that pre-commit builds for the kit, with `tomli` where the Python needs it, so the hook does not depend on the `python3` of the PATH.
 
 ## The commit message check
 
@@ -62,7 +62,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: VictorS-67/gate-kit/commit-messages@v0.1.1
+      - uses: VictorS-67/gate-kit/commit-messages@v0.1.2
 ```
 
 ### As a commit-msg hook
@@ -74,20 +74,20 @@ default_install_hook_types: [pre-commit, commit-msg]
 
 repos:
   - repo: https://github.com/VictorS-67/gate-kit
-    rev: v0.1.1
+    rev: v0.1.2
     hooks:
       - id: commit-messages
 ```
 
-`pre-commit install` then installs the hook, and git runs it on every commit. It reads the message as git will commit it: comment lines and the diff of `git commit --verbose` are dropped first. git keeps a message the hook refuses, and the hook prints the command that commits it once it is fixed.
+`pre-commit install` then installs the hook, and git runs it on every commit. The first run installs the kit in an environment of its own, on the Python that pre-commit runs on unless the repository's configuration names another (`default_language_version`, `language_version`). It reads the message as git will commit it: comment lines and the diff of `git commit --verbose` are dropped first. git keeps a message the hook refuses, and the hook prints the command that commits it once it is fixed.
 
 ### By hand
 
-From the root of the repository to check, with a clone of the kit beside it at `../gate-kit`. The first command reads the commits a branch adds to `main`. The second reads one message file, here the message of the last commit made in the clone:
+From the root of the repository to check, with a clone of the kit beside it at `../gate-kit`. The first command reads the commits a branch adds to `main`. The second reads one message file, here the one git keeps: the message of the last commit made or tried in this checkout. `git rev-parse --git-path` gives its place, in a linked worktree too:
 
 ```bash
 python3 ../gate-kit/commit-messages/check.py --range origin/main..HEAD
-python3 ../gate-kit/commit-messages/check.py .git/COMMIT_EDITMSG
+python3 ../gate-kit/commit-messages/check.py "$(git rev-parse --git-path COMMIT_EDITMSG)"
 ```
 
 ### The exit status

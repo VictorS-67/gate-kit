@@ -10,8 +10,8 @@ A check of the kit runs in other repositories, each at the version tag it names.
 
 ## A check
 
-- **One directory per check**, named as the check: `check.py` is the check, and `action.yml` is the step a workflow calls. Its hook for pre-commit, when it has one, is an entry of `.pre-commit-hooks.yaml`.
-- **The standard library alone**, from Python 3.11: a repository runs a check without installing anything. Python 3.9 and 3.10 have no TOML reader, so there a check reads its settings with the `tomli` package, and uses nothing else from outside the standard library.
+- **One directory per check**, named as the check: `check.py` is the check, and `action.yml` is the step a workflow calls. Its hook for pre-commit, when it has one, is an entry of `.pre-commit-hooks.yaml` that calls a script named in `pyproject.toml`: pre-commit installs the kit in an environment of its own and runs the hook there, whatever `python3` is first on the PATH.
+- **The standard library alone**, from Python 3.11: a repository runs a check without installing anything. Python 3.9 and 3.10 have no TOML reader, so there a check reads its settings with the `tomli` package, and uses nothing else from outside the standard library. `pyproject.toml` names `tomli` for the hook's environment.
 - **The rules that are the same everywhere are in the check. A repository's own rules are settings**, in the table named as the check in that repository's `.github/gate-kit.toml`. A key the check does not know stops it.
 - **The exit status** is 0 for a pass, 1 for a broken rule, and 2 when the check could not run. A check that could not run never passes.
 - **`README.md` documents each check**: its rules, its settings, and how a repository calls it.
@@ -30,7 +30,7 @@ The kit also holds its own rules. Before a push, run its commit message check ov
 python3 commit-messages/check.py --range origin/main..HEAD
 ```
 
-CI runs both on every pull request, as the job `checks`.
+CI runs both on every pull request, as the job `checks`. It also runs the hook through pre-commit, on a message that has to pass and on one that it has to refuse, since the tests load the check from its file and do not show that the hook's entry and the package hold together.
 
 ## Branches and pull requests
 
