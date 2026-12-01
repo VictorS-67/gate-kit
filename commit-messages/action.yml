@@ -1,0 +1,18 @@
+# The check as a step of a workflow. The job that calls it:
+# - runs on `pull_request`, since the step reads the commits the pull request adds;
+# - has checked the repository out with its whole history (`fetch-depth: 0`), so that the base
+#   branch and every commit are present to compare;
+# - has Python 3.11 or later as `python3`, which the runners' own Python is.
+name: Commit messages
+description: >-
+  Checks the message of every commit a pull request adds against the rules in the repository's
+  .github/gate-kit.toml.
+runs:
+  using: composite
+  steps:
+    - name: Check the message of every commit the pull request adds
+      shell: bash
+      env:
+        BASE_REF: ${{ github.base_ref }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: python3 "$GITHUB_ACTION_PATH/check.py" --range "origin/${BASE_REF}..${HEAD_SHA}"

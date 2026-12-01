@@ -1,0 +1,38 @@
+# The kit's own checks, on every pull request and on every push to main. They are one job, `checks`,
+# so that one name is the check a merge requires.
+name: checks
+
+on:
+  # Any base branch: a stacked pull request is checked against its parent.
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels the run still going: only the latest commit's result is
+# read. On main each commit has a group of its own.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # The whole history: the commit-message check compares the branch with its base.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Tests
+        run: python3 -m unittest discover -s tests
+
+      # The kit's own check, from the branch, against the kit's own .github/gate-kit.toml: a pull
+      # request that changes the check is read by the check as it changes it.
+      - name: Commit messages
+        if: github.event_name == 'pull_request'
+        uses: ./commit-messages

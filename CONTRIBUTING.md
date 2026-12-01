@@ -1,0 +1,102 @@
+# Contributing to gate-kit
+
+How a change reaches `main`: what a check is, the tests, the branch, the commits, the pull request body, the review, the versions and the merge. It applies to the maintainer as much as to an outside contributor or an agent.
+
+## What a change here reaches
+
+A check of the kit runs in other repositories, each at the version tag it names. A merged change reaches a repository only when that repository moves to a tag that holds it.
+
+**A change that can make a passing pull request fail is a new major version**: a new rule, a stricter rule, a setting that becomes required. The pull request says so under "Needs your eyes on".
+
+## A check
+
+- **One directory per check**, named as the check: `check.py` is the check, and `action.yml` is the step a workflow calls. Its hook for pre-commit, when it has one, is an entry of `.pre-commit-hooks.yaml`.
+- **The standard library alone**, from Python 3.11: a repository runs a check without installing anything.
+- **The rules that are the same everywhere are in the check. A repository's own rules are settings**, in the table named as the check in that repository's `.github/gate-kit.toml`. A key the check does not know stops it.
+- **The exit status** is 0 for a pass, 1 for a broken rule, and 2 when the check could not run. A check that could not run never passes.
+- **`README.md` documents each check**: its rules, its settings, and how a repository calls it.
+
+## Tests
+
+A check is built test-first: the test fails before the change and passes after it. The tests run the check through its command line and its public functions, and need only `git` and Python:
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+The kit also holds its own rules. Before a push, run its commit message check over the branch:
+
+```bash
+python3 commit-messages/check.py --range origin/main..HEAD
+```
+
+CI runs both on every pull request, as the job `checks`.
+
+## Branches and pull requests
+
+Every change reaches `main` through a pull request, and nothing is pushed to `main` directly.
+
+- **One branch per change, from `main`**, named by intent: `feat/commit-messages`, `fix/trailer-in-a-list`, `docs/versions`.
+- **Open the pull request as a draft on the first push.** Mark it ready when the list below is done.
+- **Link the issue.** When the change has one, the body says `Closes #N`.
+
+Before a pull request is marked ready:
+
+- the tests pass on the finished branch, and the commit message check passes over it;
+- `README.md` describes each check as the branch leaves it;
+- the branch is rebased on `main`;
+- the branch has passed the review below, and its fixes are in;
+- `checks` is green.
+
+## Commits
+
+Each commit is one logical step that leaves the tests passing. A fix and its test are one commit.
+
+The subject is `type(scope): subject`, the scope optional:
+
+```
+feat(commit-messages): read the subject's limit from the settings
+fix(commit-messages): a trailer in a list item is prose
+docs: say which Python a check needs
+```
+
+The types are `feat`, `fix`, `test`, `docs`, `chore` and `ci`. The scope is the check's directory, or another area of the repository. The body, when there is one, gives the reason: the constraint, the bug's mechanism, the alternative that was rejected. The kit's own commit message check holds the rest, as `README.md` lists it; the kit's settings are in `.github/gate-kit.toml`.
+
+## The pull request body
+
+The body is written to the maintainer, who decides from its first lines how much attention the pull request needs. It shows the shape of the change, since the diff already holds its detail. It has four sections, in this order:
+
+- **Needs your eyes on**: first, one item on what the change reaches: whether it can make a passing pull request fail in a repository that moves to it, and so which version it calls for. Then the decisions taken while building, the risks, and what was not tried. Each item opens with one bold sentence. "None." when there is nothing.
+- **Why**: the reason for the change, in one or two sentences.
+- **Change outline**: the shape of the change as the smallest views that show it, each next to one short sentence: a diff-sketch of a settings table, the step a workflow calls, pseudocode, a shallow file tree. A list of files covers only what the views leave out.
+- **Evidence**: before and after. For a fix, the test that failed and now passes. For a check, its output on real messages. Then the commands run and what they showed, and what was not run.
+
+## The review before ready
+
+Every pull request is reviewed before it is marked ready, by someone who did not write it: a person, or an agent of another model than the author's, in a fresh session that holds none of the author's notes. The reviewer reads the diff against `main` (`git diff origin/main...HEAD`), with the issue and the pull request body, and checks that:
+
+- the change does what the issue asks, and the tests show it;
+- each rule that `README.md` and the check's docstring state is the rule the code holds, and each example in `README.md` works as written;
+- a check that could not run does not pass;
+- the body says whether the change can make a passing pull request fail, and the diff agrees;
+- each claim in the Evidence names the command or the test that shows it.
+
+Each finding is triaged by how realistic it is: a **regression** breaks something that worked, a **likely** defect is one that realistic use will hit, a **theoretical** one needs a contrived input, and a **judgement** call is a choice, not a defect.
+
+The reviewer reports, and the author commits the fixes. Each regression and each likely defect is fixed by a commit on top of the branch, whose message says which finding it answers. A theoretical finding gets no fix: it becomes a note on the issue, or under "Needs your eyes on" when the pull request has no issue, since a fix is a change and a change calls for a new round. A judgement call goes to "Needs your eyes on". An author who disagrees with a finding does not fix it, and says why there.
+
+A new round, in a fresh session, reads the fixes, until one reports no regression and no likely defect. A fix to prose that does exactly what its finding asks, and changes no code or test, needs no new round: when every fix of a round is of that kind, the review ends with them. After four rounds, each further round needs the maintainer's word: the author says under "Needs your eyes on" what the rounds found and what is still open, and asks.
+
+## Versions
+
+A release is a tag `vMAJOR.MINOR.PATCH` on a commit of `main`. The maintainer creates it: a ruleset keeps the creation, the move and the deletion of a `v*` tag to the repository's admin. So a tag that a repository names is a version the maintainer released.
+
+A pull request does not tag. Its body says which version the change calls for. A change that can make a passing pull request fail calls for a major version, a fix included. Any other fix calls for a patch, and a new check or a new optional setting calls for a minor version.
+
+## Merging
+
+The maintainer merges, and chooses the method for each pull request. An agent stops at ready.
+
+## Prose
+
+Markdown prose is never hard-wrapped: each paragraph and each list item is one line, and the editor wraps it. The same holds for a commit body and a pull request body.
