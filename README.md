@@ -83,11 +83,11 @@ repos:
 
 ### By hand
 
-From inside the repository to check, with a clone of the kit beside it:
+From the root of the repository to check, with a clone of the kit beside it at `../gate-kit`. The first command reads the commits a branch adds to `main`. The second reads one message file, here the message of the last commit made in the clone:
 
 ```bash
-python3 <path to the kit>/commit-messages/check.py --range origin/main..HEAD
-python3 <path to the kit>/commit-messages/check.py <a message file>
+python3 ../gate-kit/commit-messages/check.py --range origin/main..HEAD
+python3 ../gate-kit/commit-messages/check.py .git/COMMIT_EDITMSG
 ```
 
 ### The exit status
