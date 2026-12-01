@@ -91,6 +91,8 @@ A new round, in a fresh session, reads the fixes, until one reports no regressio
 
 A release is a tag `vMAJOR.MINOR.PATCH` on a commit of `main`. The maintainer creates it: a ruleset keeps the creation, the move and the deletion of a `v*` tag to the repository's admin. So a tag that a repository names is a version the maintainer released.
 
+**Before the maintainer is asked for a tag, a repository that uses the kit runs the commit to be tagged.** A draft pull request there names the kit by that commit's hash, in its workflow and in its `.pre-commit-config.yaml`. Its checks pass, and its hook passes one commit and refuses one, in the environment that repository's own guide sets up. The hash is for that trial alone: the pull request names the tag before it is ready. The first three versions were tagged before such a trial, and two of them were fixes that the trial would have shown.
+
 A pull request does not tag. Its body says which version the change calls for. A change that can make a passing pull request fail calls for a major version, a fix included. Any other fix calls for a patch, and a new check or a new optional setting calls for a minor version.
 
 ## Merging
