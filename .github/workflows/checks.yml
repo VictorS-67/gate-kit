@@ -39,19 +39,27 @@ jobs:
 
       # The hook as a repository gets it: pre-commit reads .pre-commit-hooks.yaml, installs the kit from
       # pyproject.toml in an environment of its own, and runs the hook's entry. The tests load the check
-      # from its file, so only this step shows that the hook's entry and the package hold together. It
-      # has to pass the message of the pull request's last commit, and to refuse a fixup commit.
+      # from its file, so only this step shows that the hook's entry and the package hold together. The
+      # hook has to pass a message that follows the kit's rules, and to refuse a fixup commit for being
+      # one: a crash is not a refusal.
       - name: The hook, through pre-commit
         if: github.event_name == 'pull_request'
-        env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           python3 -m venv "$RUNNER_TEMP/pre-commit"
           "$RUNNER_TEMP/pre-commit/bin/pip" install --quiet pre-commit==4.6.2
-          git log -1 --format=%B "$HEAD_SHA" > "$RUNNER_TEMP/passed"
-          "$RUNNER_TEMP/pre-commit/bin/pre-commit" try-repo . commit-messages --hook-stage commit-msg --commit-msg-filename "$RUNNER_TEMP/passed"
+          hook() {
+            "$RUNNER_TEMP/pre-commit/bin/pre-commit" try-repo . commit-messages --hook-stage commit-msg --commit-msg-filename "$1"
+          }
+          printf 'fix(commit-messages): a subject of the form\n\nA body of one line.\n' > "$RUNNER_TEMP/passed"
+          hook "$RUNNER_TEMP/passed"
           printf 'fixup! a commit to squash\n' > "$RUNNER_TEMP/refused"
-          if "$RUNNER_TEMP/pre-commit/bin/pre-commit" try-repo . commit-messages --hook-stage commit-msg --commit-msg-filename "$RUNNER_TEMP/refused"; then
+          if hook "$RUNNER_TEMP/refused" > "$RUNNER_TEMP/output" 2>&1; then
+            cat "$RUNNER_TEMP/output"
             echo "::error::The hook passed a fixup commit, which it has to refuse."
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/output"
+          if ! grep -q 'a fixup!, squash! or amend! commit is squashed before review' "$RUNNER_TEMP/output"; then
+            echo "::error::The hook failed on a fixup commit without naming the rule: it did not check the message."
             exit 1
           fi
