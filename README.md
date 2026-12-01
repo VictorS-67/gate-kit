@@ -7,7 +7,7 @@ The kit belongs to no single project. Its checks hold rules that are the same ev
 ## What the kit holds
 
 - **Checks**, which a repository runs by reference, from its CI or from pre-commit, at a version tag of this repository.
-- **Templates**, which a repository copies once and then owns, such as a contributing guide's sections or a workflow file to adapt. None exists yet.
+- **Templates**, which a repository copies once and then owns, such as a contributing guide's sections or a workflow file to adapt. The first is the section of a contributing guide on the review before ready.
 
 Each check reads its settings from one file in the repository that uses it, `.github/gate-kit.toml`, for the rules that differ from one repository to the next. Each check has a table of its own there.
 
@@ -95,6 +95,16 @@ python3 ../gate-kit/commit-messages/check.py "$(git rev-parse --git-path COMMIT_
 - **0**: every message passes.
 - **1**: a message breaks a rule.
 - **2**: the check could not run. The settings file is missing or cannot give the rules, or git cannot read the range. A key the check does not know is such a case, since a misspelt key would otherwise leave its rule off.
+
+## The templates
+
+A template is a file under `templates/`. A repository copies it once, fills each place written between double braces, and then owns its copy: a later change to the template reaches no repository by itself.
+
+| Template | What it is | The places to fill |
+|---|---|---|
+| `templates/review-before-ready.md` | The section of a contributing guide on the review before a pull request is marked ready: who reviews, the four triage words, what gets a fix, when a new round is needed, and the limit on rounds. | `{{default-branch}}`: the branch that a pull request is read against. `{{what-the-reviewer-checks}}`: the list of what the reviewer checks in this repository, one item per line. |
+
+The kit's own `CONTRIBUTING.md` holds that section with the kit's values, and a test keeps the two equal.
 
 ## Planned
 
