@@ -11,14 +11,14 @@ A check of the kit runs in other repositories, each at the version tag it names.
 ## A check
 
 - **One directory per check**, named as the check: `check.py` is the check, and `action.yml` is the step a workflow calls. Its hook for pre-commit, when it has one, is an entry of `.pre-commit-hooks.yaml` that calls a script named in `pyproject.toml`: pre-commit installs the kit in an environment of its own and runs the hook there, whatever `python3` is first on the PATH.
-- **The standard library alone**, from Python 3.11: a repository runs a check without installing anything. Python 3.9 and 3.10 have no TOML reader, so there a check reads its settings with the `tomli` package, and uses nothing else from outside the standard library. `pyproject.toml` names `tomli` for the hook's environment.
+- **The standard library alone**, from Python 3.11: a repository runs a check without installing anything. The oldest Python a check supports is 3.10, which has no TOML reader, so there a check reads its settings with the `tomli` package, and uses nothing else from outside the standard library. `pyproject.toml` names `tomli` for the hook's environment.
 - **The rules that are the same everywhere are in the check. A repository's own rules are settings**, in the table named as the check in that repository's `.github/gate-kit.toml`. A key the check does not know stops it.
 - **The exit status** is 0 for a pass, 1 for a broken rule, and 2 when the check could not run. A check that could not run never passes.
 - **`README.md` documents each check**: its rules, its settings, and how a repository calls it.
 
 ## Tests
 
-A check is built test-first: the test fails before the change and passes after it. The tests run the check through its command line and its public functions. They need only `git` and Python, with the `tomli` package on Python 3.9 or 3.10:
+A check is built test-first: the test fails before the change and passes after it. The tests run the check through its command line and its public functions. They need only `git` and Python, with the `tomli` package on Python 3.10:
 
 ```bash
 python3 -m unittest discover -s tests
@@ -90,6 +90,8 @@ A new round, in a fresh session, reads the fixes, until one reports no regressio
 ## Versions
 
 A release is a tag `vMAJOR.MINOR.PATCH` on a commit of `main`. The maintainer creates it: a ruleset keeps the creation, the move and the deletion of a `v*` tag to the repository's admin. So a tag that a repository names is a version the maintainer released.
+
+**Before the maintainer is asked for a tag, a repository that uses the kit runs the commit to be tagged.** A draft pull request there names the kit by that commit's hash, in its workflow and in its `.pre-commit-config.yaml`. Its checks pass, and its hook passes one commit and refuses one, in the environment that repository's own guide sets up. The hash is for that trial alone, and it is the one case where a repository names the kit by anything but a tag: the pull request names the tag before it is ready. The first three versions were tagged before such a trial. The first fix that followed, for a repository whose own environment is Python 3.10, is one that the trial would have shown; the second, for a `python3` without `tomli` first on the PATH, is not.
 
 A pull request does not tag. Its body says which version the change calls for. A change that can make a passing pull request fail calls for a major version, a fix included. Any other fix calls for a patch, and a new check or a new optional setting calls for a minor version.
 

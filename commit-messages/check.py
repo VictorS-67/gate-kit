@@ -50,7 +50,7 @@ message given with ``-m`` rarely has a line that starts with the comment
 character.
 
 Standard library only, from Python 3.11, the first that reads TOML, so that CI
-runs it without installing anything. On Python 3.9 and 3.10 it needs the
+runs it without installing anything. On Python 3.10, the oldest it supports, it needs the
 ``tomli`` package, which is that reader for an older Python. pre-commit
 installs the kit for the hook, with ``tomli`` where the Python needs it.
 """

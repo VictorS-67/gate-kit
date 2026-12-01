@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gate-kit"
 version = "0"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 # The reader of the settings file, on a Python that has no tomllib.
 dependencies = ["tomli>=1; python_version < '3.11'"]
 
