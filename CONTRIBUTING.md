@@ -1,6 +1,6 @@
 # Contributing to gate-kit
 
-How a change reaches `main`: what a check is, the tests, the branch, the commits, the pull request body, the review, the versions and the merge. It applies to the maintainer as much as to an outside contributor or an agent.
+How a change reaches `main`: what a check is, what a template is, the tests, the branch, the commits, the pull request body, the review, the versions and the merge. It applies to the maintainer as much as to an outside contributor or an agent.
 
 ## What a change here reaches
 
@@ -15,6 +15,13 @@ A check of the kit runs in other repositories, each at the version tag it names.
 - **The rules that are the same everywhere are in the check. A repository's own rules are settings**, in the table named as the check in that repository's `.github/gate-kit.toml`. A key the check does not know stops it.
 - **The exit status** is 0 for a pass, 1 for a broken rule, and 2 when the check could not run. A check that could not run never passes.
 - **`README.md` documents each check**: its rules, its settings, and how a repository calls it.
+
+## A template
+
+- **One file per template, under `templates/`**, with each place that a repository fills written `{{name}}`, and a first line that is a comment: where the template comes from, and how to use it.
+- **A repository copies a template once and owns its copy**, so a change to a template reaches no repository, and is no new major version.
+- **Where the kit's own guide has the section, it is the template with the kit's values**, and a test keeps the two equal: a change to one is a change to both.
+- **`README.md` lists each template** with the places to fill.
 
 ## Tests
 
