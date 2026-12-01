@@ -83,11 +83,11 @@ repos:
 
 ### By hand
 
-From the root of the repository to check, with a clone of the kit beside it at `../gate-kit`. The first command reads the commits a branch adds to `main`. The second reads one message file, here the message of the last commit made in the clone:
+From the root of the repository to check, with a clone of the kit beside it at `../gate-kit`. The first command reads the commits a branch adds to `main`. The second reads one message file, here the one git keeps: the message of the last commit made or tried in this checkout. `git rev-parse --git-path` gives its place, in a linked worktree too:
 
 ```bash
 python3 ../gate-kit/commit-messages/check.py --range origin/main..HEAD
-python3 ../gate-kit/commit-messages/check.py .git/COMMIT_EDITMSG
+python3 ../gate-kit/commit-messages/check.py "$(git rev-parse --git-path COMMIT_EDITMSG)"
 ```
 
 ### The exit status
