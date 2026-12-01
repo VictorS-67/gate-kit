@@ -91,7 +91,7 @@ A new round, in a fresh session, reads the fixes, until one reports no regressio
 
 A release is a tag `vMAJOR.MINOR.PATCH` on a commit of `main`. The maintainer creates it: a ruleset keeps the creation, the move and the deletion of a `v*` tag to the repository's admin. So a tag that a repository names is a version the maintainer released.
 
-A pull request does not tag. Its body says which version the change calls for: a patch for a fix, a minor version for a new check or a new optional setting, and a major version for a change that can make a passing pull request fail.
+A pull request does not tag. Its body says which version the change calls for. A change that can make a passing pull request fail calls for a major version, a fix included. Any other fix calls for a patch, and a new check or a new optional setting calls for a minor version.
 
 ## Merging
 
