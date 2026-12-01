@@ -14,6 +14,7 @@ import importlib.util
 import io
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -183,7 +184,7 @@ class EveryMessageFollowsTheKitsOwnRules(unittest.TestCase):
             with self.subTest(message=message):
                 problems = check.message_problems(message, rules_of(TYPED))
                 self.assertEqual(len(problems), len(expected), problems)
-                for problem, fragment in zip(problems, expected, strict=True):
+                for problem, fragment in zip(problems, expected):
                     self.assertIn(fragment, problem)
 
     def test_a_hard_wrapped_body_is_reported_once(self):
@@ -416,6 +417,23 @@ class SettingsThatCannotGiveTheRules(InARepository):
                 self.assert_not_checked(
                     TYPED + f"subject-max-length = {limit}\n", "subject-max-length"
                 )
+
+
+class APythonWithoutTheStandardTomlReader(unittest.TestCase):
+    def test_the_settings_are_read_with_tomli(self):
+        # Python 3.10 and older have no tomllib. tomli is the same reader, as a package: here
+        # the reader this Python has stands in for it.
+        reader = check.tomllib
+        with mock.patch.dict(sys.modules, {"tomllib": None, "tomli": reader}):
+            spec = importlib.util.spec_from_file_location("check_without_tomllib", CHECK)
+            older = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(older)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "gate-kit.toml"
+            path.write_text(SENTENCE, encoding="utf-8")
+            rules = older.read_rules(path)
+        self.assertEqual(older.message_problems("fixed the port probe", rules), [])
+        self.assertEqual(len(older.message_problems("Fixed the port probe", rules)), 1)
 
 
 if __name__ == "__main__":

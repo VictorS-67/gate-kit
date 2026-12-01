@@ -1,6 +1,7 @@
 # The kit's checks as pre-commit hooks. A repository names the kit under `repos` in its
 # .pre-commit-config.yaml, with a version tag as `rev`. A `script` hook runs the file as it is, with
-# the `python3` of the machine, 3.11 or later, and installs nothing.
+# the `python3` first on the PATH, and installs nothing: Python 3.11 or later, or 3.9 or 3.10 with the
+# `tomli` package.
 - id: commit-messages
   name: commit message
   description: Checks the commit message against the rules in the repository's .github/gate-kit.toml.
