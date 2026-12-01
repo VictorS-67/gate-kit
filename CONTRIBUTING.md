@@ -18,7 +18,7 @@ A check of the kit runs in other repositories, each at the version tag it names.
 
 ## Tests
 
-A check is built test-first: the test fails before the change and passes after it. The tests run the check through its command line and its public functions, and need only `git` and Python:
+A check is built test-first: the test fails before the change and passes after it. The tests run the check through its command line and its public functions. They need only `git` and Python, with the `tomli` package on Python 3.9 or 3.10:
 
 ```bash
 python3 -m unittest discover -s tests
