@@ -11,7 +11,7 @@ The kit belongs to no single project. Its checks hold rules that are the same ev
 
 Each check reads its settings from one file in the repository that uses it, `.github/gate-kit.toml`, for the rules that differ from one repository to the next. Each check has a table of its own there.
 
-A check is a Python script that uses the standard library alone, so a repository runs it without installing anything. It needs `git`, and Python 3.11 or later as `python3`.
+A check is a Python script that uses the standard library alone, so a repository runs it without installing anything. It needs `git`, and Python 3.11 or later as `python3`. Python 3.9 and 3.10 have no TOML reader of their own, so there it also needs the [`tomli`](https://pypi.org/project/tomli/) package, which pytest already installs there.
 
 ## The commit message check
 

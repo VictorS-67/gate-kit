@@ -11,7 +11,7 @@ A check of the kit runs in other repositories, each at the version tag it names.
 ## A check
 
 - **One directory per check**, named as the check: `check.py` is the check, and `action.yml` is the step a workflow calls. Its hook for pre-commit, when it has one, is an entry of `.pre-commit-hooks.yaml`.
-- **The standard library alone**, from Python 3.11: a repository runs a check without installing anything.
+- **The standard library alone**, from Python 3.11: a repository runs a check without installing anything. Python 3.9 and 3.10 have no TOML reader, so there a check reads its settings with the `tomli` package, and uses nothing else from outside the standard library.
 - **The rules that are the same everywhere are in the check. A repository's own rules are settings**, in the table named as the check in that repository's `.github/gate-kit.toml`. A key the check does not know stops it.
 - **The exit status** is 0 for a pass, 1 for a broken rule, and 2 when the check could not run. A check that could not run never passes.
 - **`README.md` documents each check**: its rules, its settings, and how a repository calls it.

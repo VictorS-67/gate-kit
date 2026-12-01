@@ -50,7 +50,8 @@ message given with ``-m`` rarely has a line that starts with the comment
 character.
 
 Standard library only, from Python 3.11, the first that reads TOML, so that CI
-and the hook run it without installing anything.
+and the hook run it without installing anything. On Python 3.9 and 3.10 it
+needs the ``tomli`` package, which is that reader for an older Python.
 """
 
 from __future__ import annotations
@@ -60,9 +61,13 @@ import os
 import re
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 from typing import NamedTuple
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10 and older: the same reader, as a package.
+    import tomli as tomllib
 
 SETTINGS_FILE = Path(".github") / "gate-kit.toml"
 TABLE = "commit-messages"

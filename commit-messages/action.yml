@@ -2,7 +2,8 @@
 # - runs on `pull_request`, since the step reads the commits the pull request adds;
 # - has checked the repository out with its whole history (`fetch-depth: 0`), so that the base
 #   branch and every commit are present to compare;
-# - has Python 3.11 or later as `python3`, which the runners' own Python is.
+# - has Python 3.11 or later as `python3`, which the runners' own Python is, or 3.9 or 3.10 with the
+#   `tomli` package.
 name: Commit messages
 description: >-
   Checks the message of every commit a pull request adds against the rules in the repository's
