@@ -37,15 +37,21 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: ./commit-messages
 
-      # What pre-commit does for the hook: install the kit in an environment of its own, then run
-      # the script that pyproject.toml names. The tests load the check from its file, so only this
-      # step shows that the package installs.
-      - name: The hook's package
+      # The hook as a repository gets it: pre-commit reads .pre-commit-hooks.yaml, installs the kit from
+      # pyproject.toml in an environment of its own, and runs the hook's entry. The tests load the check
+      # from its file, so only this step shows that the hook's entry and the package hold together. It
+      # has to pass the message of the pull request's last commit, and to refuse a fixup commit.
+      - name: The hook, through pre-commit
         if: github.event_name == 'pull_request'
         env:
-          BASE_REF: ${{ github.base_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          python3 -m venv "$RUNNER_TEMP/hook"
-          "$RUNNER_TEMP/hook/bin/pip" install --quiet .
-          "$RUNNER_TEMP/hook/bin/gate-kit-commit-messages" --range "origin/${BASE_REF}..${HEAD_SHA}"
+          python3 -m venv "$RUNNER_TEMP/pre-commit"
+          "$RUNNER_TEMP/pre-commit/bin/pip" install --quiet pre-commit==4.6.2
+          git log -1 --format=%B "$HEAD_SHA" > "$RUNNER_TEMP/passed"
+          "$RUNNER_TEMP/pre-commit/bin/pre-commit" try-repo . commit-messages --hook-stage commit-msg --commit-msg-filename "$RUNNER_TEMP/passed"
+          printf 'fixup! a commit to squash\n' > "$RUNNER_TEMP/refused"
+          if "$RUNNER_TEMP/pre-commit/bin/pre-commit" try-repo . commit-messages --hook-stage commit-msg --commit-msg-filename "$RUNNER_TEMP/refused"; then
+            echo "::error::The hook passed a fixup commit, which it has to refuse."
+            exit 1
+          fi

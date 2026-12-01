@@ -30,7 +30,7 @@ The kit also holds its own rules. Before a push, run its commit message check ov
 python3 commit-messages/check.py --range origin/main..HEAD
 ```
 
-CI runs both on every pull request, as the job `checks`. It also installs the kit as pre-commit does and runs the installed script, since the tests load the check from its file and do not show that the package installs.
+CI runs both on every pull request, as the job `checks`. It also runs the hook through pre-commit, on a message that has to pass and on one that it has to refuse, since the tests load the check from its file and do not show that the hook's entry and the package hold together.
 
 ## Branches and pull requests
 
