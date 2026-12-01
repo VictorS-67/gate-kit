@@ -294,13 +294,13 @@ class TheHookReadsTheMessageFile(InARepository):
                 self.assertIn("hard-wrapped (line 4 continues line 3)", out)
 
     def test_each_problem_is_reported_and_the_commit_is_refused(self):
-        message_file = self.message_file(WRAPPED_BODY)
+        # Two problems: a subject that is not of the form, and a wrapped body.
+        message_file = self.message_file("Update the offsets\n\na body wrapped\nover two lines\n")
         status, out, _ = self.run_check(message_file)
         self.assertEqual(status, 1)
-        self.assertTrue(
-            out.startswith("fix(bvhplot): frame(coords=clip) frames only the pose it draws\n"), out
-        )
-        self.assertIn("hard-wrapped", out)
+        self.assertTrue(out.startswith("Update the offsets\n"), out)
+        self.assertIn("the subject is not `type(scope): subject`", out)
+        self.assertIn("hard-wrapped (line 4 continues line 3)", out)
         self.assertIn(f"git commit -e -F {message_file}", out)
 
     def test_the_rules_are_those_of_the_repository_it_runs_in(self):
