@@ -1,0 +1,19 @@
+# What pre-commit installs, to run the kit's hooks in an environment of its own. The kit is not published as
+# a package: its version is the tag that a repository names, and the number below stays as it is.
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gate-kit"
+version = "0"
+requires-python = ">=3.9"
+# The reader of the settings file, on a Python that has no tomllib.
+dependencies = ["tomli>=1; python_version < '3.11'"]
+
+[project.scripts]
+gate-kit-commit-messages = "gate_kit_commit_messages.check:main"
+
+[tool.setuptools]
+packages = ["gate_kit_commit_messages"]
+package-dir = { gate_kit_commit_messages = "commit-messages" }

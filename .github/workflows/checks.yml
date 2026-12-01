@@ -36,3 +36,16 @@ jobs:
       - name: Commit messages
         if: github.event_name == 'pull_request'
         uses: ./commit-messages
+
+      # What pre-commit does for the hook: install the kit in an environment of its own, then run
+      # the script that pyproject.toml names. The tests load the check from its file, so only this
+      # step shows that the package installs.
+      - name: The hook's package
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/hook"
+          "$RUNNER_TEMP/hook/bin/pip" install --quiet .
+          "$RUNNER_TEMP/hook/bin/gate-kit-commit-messages" --range "origin/${BASE_REF}..${HEAD_SHA}"
