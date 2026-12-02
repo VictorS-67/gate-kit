@@ -102,7 +102,7 @@ A template is a file under `templates/`. A repository copies it once, fills each
 
 | Template | What it is | The places to fill |
 |---|---|---|
-| `templates/review-before-ready.md` | The section of a contributing guide on the review before a pull request is marked ready: who reviews, the four triage words, what gets a fix, when a new round is needed, and the limit on rounds. | `{{default-branch}}`: the branch that a pull request is read against. `{{what-the-reviewer-checks}}`: the list of what the reviewer checks in this repository, one item per line. |
+| `templates/review-before-ready.md` | The section of a contributing guide on the review before a pull request is marked ready: who reviews, the two reviews of round 1, the four triage words, what blocks and what gets a fix, the fix-checks after round 1, and the limit on rounds. | `{{default-branch}}`: the branch that a pull request is read against. `{{what-the-reviewer-checks}}`: the list of what the reviewer checks in this repository, one item per line. |
 
 The review template takes two things as given: the remote that holds the default branch is named `origin`, and the pull request body has a section "Needs your eyes on", where a judgement call and the request for a further round go. A repository where either differs changes those words in its copy.
 
