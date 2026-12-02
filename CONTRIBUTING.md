@@ -52,7 +52,7 @@ Before a pull request is marked ready:
 - the tests pass on the finished branch, and the commit message check passes over it;
 - `README.md` describes each check as the branch leaves it;
 - the branch is rebased on `main`;
-- the branch has passed the review below, and its fixes are in;
+- the review below has ended, and its fixes are in;
 - `checks` is green.
 
 ## Commits
@@ -80,19 +80,23 @@ The body is written to the maintainer, who decides from its first lines how much
 
 ## The review before ready
 
-Every pull request is reviewed before it is marked ready, by someone who did not write it: a person, or an agent of another model than the author's, in a fresh session that holds none of the author's notes. The reviewer reads the diff against `main` (`git diff origin/main...HEAD`), with the issue and the pull request body, and checks that:
+Every pull request is reviewed before it is marked ready, by someone who did not write it: a person, or an agent of another model than the author's, in a fresh session that holds none of the author's notes. The reviewer reads the diff against `main` (`git diff origin/main...HEAD`), with the issue and the pull request body, which says what the change must do when there is no issue, and checks that:
 
-- the change does what the issue asks, and the tests show it;
+- the change does what the issue asks, or the body when there is no issue, and the tests show it;
 - each rule that `README.md` and the check's docstring state is the rule the code holds, and each example in `README.md` works as written;
 - a check that could not run does not pass;
 - the body says whether the change can make a passing pull request fail, and the diff agrees;
 - each claim in the Evidence names the command or the test that shows it.
 
-Each finding is triaged by how realistic it is: a **regression** breaks something that worked, a **likely** defect is one that realistic use will hit, a **theoretical** one needs a contrived input, and a **judgement** call is a choice, not a defect.
+Round 1 is two reviews of the same diff, in parallel, each in a fresh session of its own, and the two are one round. A pull request that changes only prose gets one. A fault that both reviews raise is one finding, fixed once if it gets a fix, and it blocks if either triage blocks.
 
-The reviewer reports, and the author commits the fixes. Each regression and each likely defect is fixed by a commit on top of the branch, whose message says which finding it answers. A theoretical finding gets no fix: it becomes a note on the issue, or under "Needs your eyes on" when the pull request has no issue, since a fix is a change and a change calls for a new round. A judgement call goes to "Needs your eyes on". An author who disagrees with a finding does not fix it, and says why there.
+Each finding is triaged by how realistic it is: a **regression** breaks something that worked, a **likely** defect is one that realistic use will hit, a **theoretical** one needs a contrived input, and a **judgement** call is a choice, not a defect. A regression or a likely defect blocks. A finding whose place is the record around the change, such as the pull request body or a commit message, never blocks, whatever its triage: the author corrects the record where it is, rewriting a commit message rather than adding a commit, and no round checks it.
 
-A new round, in a fresh session, reads the fixes, until one reports no regression and no likely defect. A fix to prose that does exactly what its finding asks, and changes no code or test, needs no new round: when every fix of a round is of that kind, the review ends with them. After four rounds, each further round needs the maintainer's word: the author says under "Needs your eyes on" what the rounds found and what is still open, and asks.
+The reviewer reports, and the author commits the fixes. Each regression and each likely defect not on the record is fixed by a commit on top of the branch, whose message says which finding it answers. The fix answers the fault the finding names, in every case it covers and in every place that states it, with the fewest words. It names under "Needs your eyes on" any choice it makes, and it makes no other change. A theoretical finding gets no fix: it becomes a note on the issue, or under "Needs your eyes on" when the pull request has no issue, since a fix is a change and a change calls for a new round. A judgement call goes to "Needs your eyes on". An author who disagrees with a finding does not fix it, and says why there.
+
+The rounds after round 1 are fix-checks, each in a fresh session. In place of the branch's diff, a fix-check reads the findings of the round before but those on the record, the author's account of each and the diff of the fix commits, and answers per finding `answered`, `unanswered`, `broke` or `not fixed`, with a `broke:` line for each break that the fix commits made and no finding names. `not fixed` answers a finding that got no fix by the rules above (a theoretical one, a judgement call, or one the author declined with the reason under "Needs your eyes on"), and does not block; a blocking finding that the fixes leave standing otherwise is `unanswered`. An `unanswered` or `broke` answer blocks, and so does a `broke:` line; after the first fix-check, the author fixes each as above. A second fix-check's findings are the first's `unanswered` and `broke` answers and its `broke:` lines, each written as a finding with the author's account. The review ends at the first round that leaves nothing that blocks. A fix to prose that does exactly what its finding asks, and changes no code, no test and no rule text (text that states a rule that a contributor or a check follows, wherever it is), needs no new round: when every fix of a round is of that kind, the review ends with them.
+
+The cap is round 1 and two fix-checks, for every pull request, rule text included. After the second fix-check, the review ends, and what it leaves open gets no fix: the author says under "Needs your eyes on" what the rounds found and what is still open, and asks the maintainer what comes next, and the pull request is marked ready once its checks are green. Each further round needs the maintainer's word.
 
 ## Versions
 
