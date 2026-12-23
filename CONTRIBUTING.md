@@ -43,7 +43,7 @@ CI runs both on every pull request, as the job `checks`. It also runs the hook t
 
 Every change reaches `main` through a pull request, and nothing is pushed to `main` directly.
 
-- **One branch per change, from `main`**, named by intent: `feat/commit-messages`, `fix/trailer-in-a-list`, `docs/versions`.
+- **One branch per change, from `main`, or from the branch of the open pull request it is stacked on**, named by intent: `feat/commit-messages`, `fix/trailer-in-a-list`, `docs/versions`.
 - **Open the pull request as a draft on the first push.** Mark it ready when the list below is done.
 - **Link the issue.** When the change has one, the body says `Closes #N`.
 
@@ -51,7 +51,7 @@ Before a pull request is marked ready:
 
 - the tests pass on the finished branch, and the commit message check passes over it;
 - `README.md` describes each check as the branch leaves it;
-- the branch is rebased on `main`;
+- the branch is rebased on its base: `main`, or the branch it is stacked on;
 - the review below has ended, and its fixes are in;
 - `checks` is green.
 
