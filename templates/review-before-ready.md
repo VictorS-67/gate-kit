@@ -1,7 +1,7 @@
 <!-- A template of gate-kit, https://github.com/VictorS-67/gate-kit, templates/review-before-ready.md: copy it once into your contributing guide, fill each place written between double braces, and delete this comment. The copy is then yours. -->
 ## The review before ready
 
-Every pull request is reviewed before it is marked ready, by someone who did not write it: a person, or an agent of another model than the author's, in a fresh session that holds none of the author's notes. Its base is `{{default-branch}}`, or, when it is stacked on an open pull request, the branch of that one. The reviewer reads the diff against the base (`git diff origin/<base>...HEAD`), with the issue and the pull request body, which says what the change must do when there is no issue, and checks that:
+Every pull request is reviewed before it is marked ready, by someone who did not write it: a person, or an agent of another model than the author's, in a fresh session that holds none of the author's notes. The pull request's base is `{{default-branch}}`, or, when it is stacked on an open pull request, the branch of that one. The reviewer reads the diff against the base (`git diff origin/<base>...HEAD`), with the issue and the pull request body, which says what the change must do when there is no issue, and checks that:
 
 {{what-the-reviewer-checks}}
 
