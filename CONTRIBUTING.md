@@ -80,7 +80,7 @@ The body is written to the maintainer, who decides from its first lines how much
 
 ## The review before ready
 
-Every pull request is reviewed before it is marked ready, by someone who did not write it: a person, or an agent of another model than the author's, in a fresh session that holds none of the author's notes. The reviewer reads the diff against `main` (`git diff origin/main...HEAD`), or, for a pull request stacked on an open one, against the branch it is stacked on, with the issue and the pull request body, which says what the change must do when there is no issue, and checks that:
+Every pull request is reviewed before it is marked ready, by someone who did not write it: a person, or an agent of another model than the author's, in a fresh session that holds none of the author's notes. Its base is `main`, or, when it is stacked on an open pull request, the branch of that one. The reviewer reads the diff against the base (`git diff origin/<base>...HEAD`), with the issue and the pull request body, which says what the change must do when there is no issue, and checks that:
 
 - the change does what the issue asks, or the body when there is no issue, and the tests show it;
 - each rule that `README.md` and the check's docstring state is the rule the code holds, and each example in `README.md` works as written;
